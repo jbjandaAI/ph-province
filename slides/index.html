@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080d18">
+  <title>ph-province — Shipathon Manila</title>
+  <style>
+    :root {
+      --ink: #f7f8fb;
+      --muted: #aab5c8;
+      --night: #080d18;
+      --panel: #101929;
+      --panel-2: #15223a;
+      --blue: #176bd1;
+      --red: #ce2f3f;
+      --sun: #f6c844;
+      --green: #5ee0a0;
+      --line: rgba(255,255,255,.14);
+      --shadow: 0 28px 80px rgba(0,0,0,.42);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--night);
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 85% 12%, rgba(23,107,209,.2), transparent 28rem),
+        radial-gradient(circle at 7% 88%, rgba(206,47,63,.13), transparent 25rem),
+        var(--night);
+    }
+
+    button, a { font: inherit; }
+
+    .skip-link {
+      position: fixed;
+      z-index: 100;
+      top: .75rem;
+      left: .75rem;
+      transform: translateY(-180%);
+      padding: .65rem .9rem;
+      border-radius: .45rem;
+      background: var(--ink);
+      color: var(--night);
+    }
+
+    .skip-link:focus { transform: none; }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100svh;
+      isolation: isolate;
+    }
+
+    .deck::before,
+    .deck::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .deck::before {
+      inset: 0;
+      opacity: .2;
+      background-image:
+        linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+
+    .deck::after {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: .35rem;
+      background: linear-gradient(90deg, var(--blue) 0 42%, var(--red) 42% 84%, var(--sun) 84%);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding: clamp(2.4rem, 6vw, 6.5rem) clamp(1.5rem, 7vw, 8rem) clamp(4.7rem, 8vh, 6.5rem);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: grid;
+      animation: enter .42s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    .slide-content {
+      width: min(100%, 112rem);
+      margin: auto;
+    }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(16px) scale(.992); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .7rem;
+      margin: 0 0 1.2rem;
+      color: var(--sun);
+      font-family: var(--mono);
+      font-size: clamp(.72rem, 1.1vw, 1rem);
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 2.8rem;
+      height: 2px;
+      background: currentColor;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      max-width: 12ch;
+      margin-bottom: 1.25rem;
+      font-size: clamp(3rem, 8vw, 8.7rem);
+      line-height: .91;
+      letter-spacing: -.07em;
+    }
+
+    h2 {
+      max-width: 13ch;
+      margin-bottom: 1.2rem;
+      font-size: clamp(2.3rem, 5.4vw, 6.2rem);
+      line-height: .97;
+      letter-spacing: -.055em;
+    }
+
+    h3 {
+      margin-bottom: .55rem;
+      font-size: clamp(1rem, 1.65vw, 1.55rem);
+      line-height: 1.15;
+    }
+
+    .lede {
+      max-width: 42rem;
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 1.8vw, 1.65rem);
+      line-height: 1.5;
+    }
+
+    .accent { color: var(--sun); }
+    .green { color: var(--green); }
+
+    .hero-grid,
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(20rem, .94fr);
+      align-items: center;
+      gap: clamp(2rem, 7vw, 8rem);
+    }
+
+    .hero-mark {
+      position: relative;
+      min-height: min(66vh, 48rem);
+      display: grid;
+      place-items: center;
+    }
+
+    .hero-mark::before,
+    .hero-mark::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    .hero-mark::before {
+      width: min(36vw, 34rem);
+      aspect-ratio: 1;
+      background: conic-gradient(from 210deg, var(--blue), var(--blue) 42%, var(--red) 42% 77%, var(--sun) 77% 80%, transparent 80%);
+      filter: blur(.1px);
+      opacity: .85;
+    }
+
+    .hero-mark::after {
+      width: min(28vw, 26rem);
+      aspect-ratio: 1;
+      background: var(--night);
+      box-shadow: 0 0 0 1px var(--line), var(--shadow);
+    }
+
+    .province-glyph {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      color: white;
+      font-family: var(--mono);
+      font-size: clamp(.45rem, .75vw, .8rem);
+      line-height: .82;
+      text-shadow: 0 0 26px rgba(255,255,255,.3);
+      transform: rotate(-2deg);
+    }
+
+    .identity {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem 1rem;
+      align-items: center;
+      margin-top: 2rem;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2rem;
+      padding: .35rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.04);
+      color: var(--ink);
+      font-size: .84rem;
+    }
+
+    .problem-grid,
+    .feature-grid,
+    .proof-grid {
+      display: grid;
+      gap: 1rem;
+      margin-top: clamp(2rem, 5vh, 4rem);
+    }
+
+    .problem-grid { grid-template-columns: repeat(3, 1fr); }
+    .feature-grid { grid-template-columns: repeat(4, 1fr); }
+    .proof-grid { grid-template-columns: 1.15fr .85fr .85fr; }
+
+    .card {
+      position: relative;
+      min-height: 11rem;
+      padding: clamp(1.25rem, 2.4vw, 2rem);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: linear-gradient(145deg, rgba(21,34,58,.92), rgba(12,19,32,.9));
+      box-shadow: 0 12px 35px rgba(0,0,0,.18);
+    }
+
+    .card-number {
+      display: block;
+      margin-bottom: 2.6rem;
+      color: var(--sun);
+      font-family: var(--mono);
+      font-size: .8rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(.9rem, 1.35vw, 1.15rem);
+      line-height: 1.45;
+    }
+
+    .terminal {
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.17);
+      border-radius: 1rem;
+      background: #090d14;
+      box-shadow: var(--shadow);
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      min-height: 2.7rem;
+      padding: 0 1rem;
+      border-bottom: 1px solid var(--line);
+      background: #151d2a;
+    }
+
+    .dot {
+      width: .7rem;
+      height: .7rem;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .dot:nth-child(2) { background: var(--sun); }
+    .dot:nth-child(3) { background: var(--green); }
+
+    .terminal-title {
+      margin-left: .45rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: .78rem;
+    }
+
+    .terminal-body {
+      margin: 0;
+      padding: clamp(1.15rem, 2.4vw, 2rem);
+      color: #f4f7fb;
+      font-family: var(--mono);
+      font-size: clamp(.75rem, 1.35vw, 1.2rem);
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .prompt { color: var(--green); }
+    .cmd { color: white; }
+    .comment { color: #7e8da5; }
+
+    .big-command {
+      margin-top: clamp(2rem, 5vh, 4rem);
+      padding: clamp(1.3rem, 3vw, 2.3rem);
+      border: 1px solid rgba(94,224,160,.32);
+      border-radius: 1rem;
+      background: rgba(8,16,24,.72);
+      font-family: var(--mono);
+      font-size: clamp(1.05rem, 2.7vw, 2.6rem);
+      box-shadow: inset 4px 0 0 var(--green);
+    }
+
+    .big-command .prompt { margin-right: .5em; }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: clamp(2rem, 5vh, 4rem);
+    }
+
+    .stat {
+      padding: 1.4rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--ink);
+      font-size: clamp(2.5rem, 5vw, 5.5rem);
+      line-height: 1;
+      letter-spacing: -.05em;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: .6rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: clamp(.72rem, 1.15vw, .95rem);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .demo-layout {
+      display: grid;
+      grid-template-columns: minmax(0, .82fr) minmax(18rem, 1.18fr);
+      gap: clamp(1.5rem, 5vw, 5rem);
+      align-items: center;
+    }
+
+    .demo-commands {
+      display: grid;
+      gap: .8rem;
+      margin-top: 2rem;
+    }
+
+    .demo-command {
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: .7rem;
+      background: rgba(255,255,255,.035);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: clamp(.78rem, 1.3vw, 1.05rem);
+    }
+
+    .demo-command:first-child {
+      border-color: rgba(94,224,160,.4);
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+
+    .screenshot {
+      position: relative;
+      width: min(100%, 39rem);
+      max-height: 72vh;
+      justify-self: center;
+      padding: .7rem;
+      border: 1px solid var(--line);
+      border-radius: 1.15rem;
+      background: #190517;
+      box-shadow: var(--shadow);
+      transform: rotate(1.4deg);
+    }
+
+    .screenshot img {
+      display: block;
+      width: 100%;
+      max-height: calc(72vh - 1.4rem);
+      object-fit: contain;
+      border-radius: .65rem;
+    }
+
+    .screenshot::after {
+      content: "offline fallback";
+      position: absolute;
+      right: .9rem;
+      bottom: .9rem;
+      padding: .35rem .55rem;
+      border-radius: .35rem;
+      background: rgba(8,13,24,.85);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2rem;
+      margin-top: clamp(2.2rem, 6vh, 5rem);
+      counter-reset: pipeline;
+    }
+
+    .pipeline-step {
+      position: relative;
+      min-height: 10.5rem;
+      padding: 1.4rem 1.15rem;
+      border: 1px solid var(--line);
+      border-radius: .85rem;
+      background: rgba(16,25,41,.8);
+      counter-increment: pipeline;
+    }
+
+    .pipeline-step::before {
+      content: "0" counter(pipeline);
+      display: block;
+      margin-bottom: 2.7rem;
+      color: var(--sun);
+      font-family: var(--mono);
+      font-size: .72rem;
+    }
+
+    .pipeline-step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      top: 50%;
+      right: -1.55rem;
+      z-index: 2;
+      color: var(--muted);
+      font-family: var(--mono);
+      transform: translateY(-50%);
+    }
+
+    .pipeline-step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.35;
+    }
+
+    .feature-grid .card {
+      min-height: 14rem;
+    }
+
+    .feature-icon {
+      display: grid;
+      place-items: center;
+      width: 2.6rem;
+      height: 2.6rem;
+      margin-bottom: 2.4rem;
+      border: 1px solid rgba(246,200,68,.35);
+      border-radius: .7rem;
+      color: var(--sun);
+      font-family: var(--mono);
+      font-size: 1rem;
+    }
+
+    .proof-grid .card:first-child {
+      background: linear-gradient(145deg, rgba(23,107,209,.23), rgba(12,19,32,.92));
+    }
+
+    .proof-big {
+      display: block;
+      margin-bottom: 2rem;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: clamp(2.2rem, 4.4vw, 4.8rem);
+      font-weight: 800;
+      line-height: .95;
+      letter-spacing: -.05em;
+    }
+
+    .check-list {
+      display: grid;
+      gap: .85rem;
+      margin: 1.3rem 0 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+    }
+
+    .check-list li::before {
+      content: "✓";
+      margin-right: .65rem;
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .closing {
+      text-align: center;
+    }
+
+    .closing h2 {
+      max-width: none;
+      margin-right: auto;
+      margin-left: auto;
+      font-size: clamp(3.2rem, 8vw, 9rem);
+    }
+
+    .closing .big-command {
+      width: min(100%, 58rem);
+      margin-right: auto;
+      margin-left: auto;
+      text-align: left;
+    }
+
+    .repo-link {
+      display: inline-block;
+      margin-top: 2rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: clamp(.85rem, 1.4vw, 1.15rem);
+      text-decoration-thickness: 1px;
+      text-underline-offset: .35rem;
+    }
+
+    .repo-link:hover,
+    .repo-link:focus-visible { color: var(--ink); }
+
+    .controls {
+      position: fixed;
+      z-index: 30;
+      right: clamp(1rem, 2.5vw, 2rem);
+      bottom: clamp(1rem, 2.5vh, 1.6rem);
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+    }
+
+    .nav-button {
+      display: grid;
+      place-items: center;
+      width: 2.55rem;
+      height: 2.55rem;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: rgba(8,13,24,.78);
+      color: var(--ink);
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-button:hover { background: var(--panel-2); }
+    .nav-button:disabled { opacity: .28; cursor: default; }
+
+    .counter {
+      min-width: 4.1rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: .78rem;
+      text-align: center;
+    }
+
+    .progress-track {
+      position: fixed;
+      z-index: 31;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255,255,255,.08);
+    }
+
+    .progress {
+      width: 12.5%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--red), var(--sun));
+      transition: width .35s ease;
+    }
+
+    .keyboard-hint {
+      position: fixed;
+      z-index: 20;
+      left: clamp(1rem, 2.5vw, 2rem);
+      bottom: clamp(1rem, 2.5vh, 1.6rem);
+      color: #79869c;
+      font-family: var(--mono);
+      font-size: .7rem;
+      letter-spacing: .05em;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--sun);
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 900px), (max-aspect-ratio: 4/3) {
+      .hero-grid,
+      .split,
+      .demo-layout {
+        grid-template-columns: 1fr;
+        gap: 1.4rem;
+      }
+
+      .hero-mark { display: none; }
+
+      .problem-grid,
+      .proof-grid { grid-template-columns: repeat(3, 1fr); }
+
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+
+      .pipeline {
+        grid-template-columns: repeat(3, 1fr);
+        gap: .7rem;
+      }
+
+      .pipeline-step { min-height: auto; }
+      .pipeline-step::before { margin-bottom: 1rem; }
+      .pipeline-step::after { display: none; }
+
+      .demo-layout {
+        grid-template-columns: .8fr 1.2fr;
+      }
+
+      .screenshot { max-height: 60vh; }
+      .screenshot img { max-height: calc(60vh - 1.4rem); }
+    }
+
+    @media (max-width: 660px) {
+      .slide {
+        align-items: start;
+        padding-top: 4.2rem;
+        overflow-y: auto;
+      }
+
+      h1 { font-size: clamp(2.8rem, 16vw, 5rem); }
+      h2 { font-size: clamp(2.25rem, 12vw, 4rem); }
+
+      .problem-grid,
+      .feature-grid,
+      .proof-grid,
+      .stat-row,
+      .pipeline,
+      .demo-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .card,
+      .feature-grid .card { min-height: auto; }
+
+      .card-number,
+      .feature-icon { margin-bottom: 1rem; }
+
+      .pipeline { padding-bottom: 4rem; }
+      .screenshot { display: none; }
+      .keyboard-hint { display: none; }
+    }
+
+    @media (max-height: 650px) and (min-width: 700px) {
+      .slide { padding-top: 2.2rem; padding-bottom: 4.1rem; }
+      .eyebrow { margin-bottom: .6rem; }
+      h2 { margin-bottom: .7rem; }
+      .problem-grid, .feature-grid, .proof-grid, .pipeline, .stat-row { margin-top: 1.25rem; }
+      .card { min-height: 8.5rem; }
+      .feature-grid .card { min-height: 10rem; }
+      .card-number, .feature-icon, .pipeline-step::before { margin-bottom: 1.1rem; }
+      .screenshot, .screenshot img { max-height: 67vh; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .001ms !important;
+        transition-duration: .001ms !important;
+      }
+    }
+
+    @media print {
+      html, body { height: auto; overflow: visible; background: white; }
+      .deck { height: auto; }
+      .slide, .slide.active {
+        position: relative;
+        display: grid;
+        width: 13.333in;
+        height: 7.5in;
+        page-break-after: always;
+        background: var(--night);
+      }
+      .controls, .progress-track, .keyboard-hint, .skip-link { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#slide-1">Start presentation</a>
+
+  <main class="deck" aria-label="ph-province Shipathon presentation">
+    <section class="slide active" id="slide-1" aria-labelledby="title-1">
+      <div class="slide-content hero-grid">
+        <div>
+          <p class="eyebrow">Shipathon Manila</p>
+          <h1 id="title-1">Your province. <span class="accent">Right in the terminal.</span></h1>
+          <p class="lede">A tiny, offline Go tool that turns Philippine boundaries into Unicode—one province at a time.</p>
+          <div class="identity">
+            <span class="pill">ph-province</span>
+            <span>@jbjandaAI</span>
+          </div>
+        </div>
+        <div class="hero-mark" aria-hidden="true">
+          <pre class="province-glyph">        ▄
+        █
+       ▄█
+       ██
+      ▄██
+      ███
+     ▄███
+    ▄████
+   ▄█████
+  ▄██████
+ ▄███████
+ ████████
+  ▀██████
+    ▀████
+      ▀██</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-2" aria-labelledby="title-2">
+      <div class="slide-content">
+        <p class="eyebrow">The problem</p>
+        <h2 id="title-2">Maps shouldn’t disappear when <span class="accent">Wi-Fi does.</span></h2>
+        <p class="lede">A simple local question can still send us through heavyweight tools, browser tabs, and remote services.</p>
+        <div class="problem-grid">
+          <article class="card">
+            <span class="card-number">01 / CONNECTIVITY</span>
+            <h3>Network first</h3>
+            <p>Most map experiences assume a reliable connection before they show anything.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">02 / TOOLING</span>
+            <h3>Too much machinery</h3>
+            <p>GIS software is powerful—but excessive when you only want to see one familiar shape.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">03 / CONTEXT</span>
+            <h3>Outside the workflow</h3>
+            <p>Developers leave the terminal for information that could live exactly where they work.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-3" aria-labelledby="title-3">
+      <div class="slide-content split">
+        <div>
+          <p class="eyebrow">The solution</p>
+          <h2 id="title-3">One command. <span class="accent">Zero requests.</span></h2>
+          <p class="lede">Province boundaries ship inside a single binary. Type a name and get a map sized for your terminal.</p>
+          <div class="big-command" aria-label="Command: ph-province cebu"><span class="prompt">$</span> ph-province cebu</div>
+        </div>
+        <div class="stat-row" aria-label="Project statistics">
+          <div class="stat"><strong>82</strong><span>provinces</span></div>
+          <div class="stat"><strong>0</strong><span>network calls</span></div>
+          <div class="stat"><strong>1</strong><span>portable binary</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-4" aria-labelledby="title-4">
+      <div class="slide-content demo-layout">
+        <div>
+          <p class="eyebrow">Live demo</p>
+          <h2 id="title-4">Let’s make geography <span class="accent">local.</span></h2>
+          <div class="demo-commands" aria-label="Live demo commands">
+            <code class="demo-command"><span class="prompt">$</span> ph-province cebu</code>
+            <code class="demo-command"><span class="prompt">$</span> ph-province batanes</code>
+            <code class="demo-command"><span class="prompt">$</span> ph-province boholl</code>
+            <code class="demo-command"><span class="prompt">$</span> ph-province --list</code>
+          </div>
+        </div>
+        <figure class="screenshot">
+          <img src="data:image/png;base64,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" alt="Cebu rendered as white terminal block art on a dark background">
+        </figure>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-5" aria-labelledby="title-5">
+      <div class="slide-content">
+        <p class="eyebrow">Under the hood</p>
+        <h2 id="title-5">From boundary data to <span class="accent">block art.</span></h2>
+        <div class="pipeline" aria-label="Rendering pipeline">
+          <article class="pipeline-step">
+            <h3>Embed</h3>
+            <p>Bundle pinned province geometry into the Go binary.</p>
+          </article>
+          <article class="pipeline-step">
+            <h3>Resolve</h3>
+            <p>Normalize names, aliases, spacing, and punctuation.</p>
+          </article>
+          <article class="pipeline-step">
+            <h3>Project</h3>
+            <p>Correct longitude scale for Philippine latitudes.</p>
+          </article>
+          <article class="pipeline-step">
+            <h3>Rasterize</h3>
+            <p>Fit polygons and islands to the available terminal.</p>
+          </article>
+          <article class="pipeline-step">
+            <h3>Render</h3>
+            <p>Pair pixel rows into ▀, ▄, and █ Unicode cells.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-6" aria-labelledby="title-6">
+      <div class="slide-content">
+        <p class="eyebrow">Built for real input</p>
+        <h2 id="title-6">The Philippines is <span class="accent">more than one shape.</span></h2>
+        <div class="feature-grid">
+          <article class="card">
+            <span class="feature-icon">82</span>
+            <h3>Every province</h3>
+            <p>From Abra to Zamboanga del Sur, including multipart island geometry.</p>
+          </article>
+          <article class="card">
+            <span class="feature-icon">Aa</span>
+            <h3>Human names</h3>
+            <p>Case, punctuation, hyphens, and repeated spaces are normalized.</p>
+          </article>
+          <article class="card">
+            <span class="feature-icon">↪</span>
+            <h3>Helpful recovery</h3>
+            <p>Former names resolve cleanly and typos return useful suggestions.</p>
+          </article>
+          <article class="card">
+            <span class="feature-icon">↕</span>
+            <h3>Adaptive output</h3>
+            <p>The renderer fits the available terminal while preserving tiny islands.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-7" aria-labelledby="title-7">
+      <div class="slide-content">
+        <p class="eyebrow">Engineering proof</p>
+        <h2 id="title-7">Small tool. <span class="accent">Production habits.</span></h2>
+        <div class="proof-grid">
+          <article class="card">
+            <strong class="proof-big">Go 1.22</strong>
+            <h3>One self-contained executable</h3>
+            <p>No runtime data files and no service dependency.</p>
+          </article>
+          <article class="card">
+            <strong class="proof-big">4×</strong>
+            <h3>Release targets</h3>
+            <p>Linux and macOS on amd64 and arm64.</p>
+          </article>
+          <article class="card">
+            <strong class="proof-big green">✓</strong>
+            <h3>Verified behavior</h3>
+            <ul class="check-list">
+              <li>Golden renders</li>
+              <li>CLI tests</li>
+              <li>CI cross-builds</li>
+              <li>Pinned provenance</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-8" aria-labelledby="title-8">
+      <div class="slide-content closing">
+        <p class="eyebrow">Your turn</p>
+        <h2 id="title-8">Try your <span class="accent">province.</span></h2>
+        <div class="big-command" aria-label="Command: ph-province followed by province"><span class="prompt">$</span> ph-province &lt;province&gt;</div>
+        <a class="repo-link" href="https://github.com/jbjandaAI/ph-province">github.com/jbjandaAI/ph-province</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="keyboard-hint" aria-hidden="true">← → / SPACE TO NAVIGATE · F FOR FULLSCREEN</div>
+
+  <nav class="controls" aria-label="Slide navigation">
+    <button class="nav-button" id="previous" type="button" aria-label="Previous slide">←</button>
+    <output class="counter" id="counter" aria-live="polite">01 / 08</output>
+    <button class="nav-button" id="next" type="button" aria-label="Next slide">→</button>
+  </nav>
+
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll(".slide")];
+      const previousButton = document.querySelector("#previous");
+      const nextButton = document.querySelector("#next");
+      const counter = document.querySelector("#counter");
+      const progress = document.querySelector("#progress");
+      let index = 0;
+      let touchStartX = null;
+
+      const hashIndex = () => {
+        const match = location.hash.match(/^#slide-(\d+)$/);
+        if (!match) return 0;
+        return Math.min(Math.max(Number(match[1]) - 1, 0), slides.length - 1);
+      };
+
+      const show = (nextIndex, updateHash = true) => {
+        index = Math.min(Math.max(nextIndex, 0), slides.length - 1);
+        slides.forEach((slide, slideIndex) => {
+          const active = slideIndex === index;
+          slide.classList.toggle("active", active);
+          slide.setAttribute("aria-hidden", String(!active));
+          if (active) slide.scrollTop = 0;
+        });
+
+        previousButton.disabled = index === 0;
+        nextButton.disabled = index === slides.length - 1;
+        counter.value = `${String(index + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+        progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+        document.title = `${slides[index].querySelector("h1, h2").textContent.trim()} — ph-province`;
+
+        if (updateHash) {
+          history.replaceState(null, "", `#slide-${index + 1}`);
+        }
+      };
+
+      const next = () => show(index + 1);
+      const previous = () => show(index - 1);
+
+      previousButton.addEventListener("click", previous);
+      nextButton.addEventListener("click", next);
+
+      document.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(event.key)) {
+          event.preventDefault();
+          next();
+        } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key)) {
+          event.preventDefault();
+          previous();
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          show(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          show(slides.length - 1);
+        } else if (event.key.toLowerCase() === "f") {
+          event.preventDefault();
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.();
+          } else {
+            document.exitFullscreen?.();
+          }
+        }
+      });
+
+      document.addEventListener("touchstart", (event) => {
+        touchStartX = event.changedTouches[0].clientX;
+      }, { passive: true });
+
+      document.addEventListener("touchend", (event) => {
+        if (touchStartX === null) return;
+        const distance = event.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(distance) > 55) {
+          distance < 0 ? next() : previous();
+        }
+        touchStartX = null;
+      }, { passive: true });
+
+      window.addEventListener("hashchange", () => show(hashIndex(), false));
+      show(hashIndex(), false);
+    })();
+  </script>
+</body>
+</html>
